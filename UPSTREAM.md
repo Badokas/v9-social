@@ -5,16 +5,15 @@ Branch `v9` = an upstream release tag + a small patch stack on top.
 
 - `origin`   → https://github.com/Badokas/v9-social (default branch `v9`)
 - `upstream` → https://github.com/gitroomhq/postiz-app
-- Current base: `v2.25.0 + 135` (merge-base `git describe` = `v2.25.0-135-g91c91f63`,
-  i.e. rebased onto `upstream/main` HEAD; update this line on every rebase).
-  Upstream's last published *git tag* is `v2.25.0` — there is no `v2.25.1` tag to
-  fetch, so our `-v9.<n>` releases that read `v2.25.1-…` carry a hand-bumped
-  upstream label, not a real upstream tag.
-- Current release tag: `v2.25.1-v9.4` (bump `-v9.<n>` on every build)
-- Patch stack: **25 commits ahead** of `upstream/main`, **0 behind** (freshly
-  rebased onto upstream `91c91f63`, 2026-10-09). The last rebase replayed with
-  **2 conflicting commits across 4 files** — all known and scripted below under
-  "Known conflict points". Re-measure with
+- Current base: `v2.25.3 + 29` (merge-base `git describe` = `v2.25.3-29-gbe5900f7`,
+  i.e. `upstream/main` HEAD merged in; update this line on every sync).
+  Upstream now tags patch releases again (`v2.25.1`–`v2.25.3` exist).
+- Current release tag: `v2.25.1-v9.4` (bump `-v9.<n>` on every build; the next
+  release should read `v2.25.3-v9.<n>`)
+- Patch stack: 26 fork commits on top of upstream, **0 behind** `upstream/main`.
+  The 2026-10-31 sync was a **merge** of `upstream/main` (`be5900f7`, 189
+  commits) rather than a rebase, so `v9` is pushed without force. It conflicted
+  in **1 file** (see "Known conflict points" #4). Re-measure with
   `git rev-list --left-right --count upstream/main...v9`.
 
 ## Updating to a new upstream release
@@ -140,6 +139,24 @@ upstream and the patch stack stop colliding.
   convention above warns about: resolve by taking the union, never by reverting
   to the hex literal.
 
+### 4. `pre-condition.component.tsx` → upstream reworded the trial notice
+
+- Commit: `branding: V9 Social logos, titles and Powered by Postiz notice`
+- File: `apps/frontend/src/components/layout/pre-condition.component.tsx`
+- Cause: upstream changed "was connected previously to another Postiz account"
+  to "was previously connected to another Postiz account".
+- **Resolution: take upstream's wording, keep `V9 Social` as the name.**
+
+### New brand literals after a sync
+
+Upstream keeps adding `bg-[#612bd3]/10` / `text-[#612bd3]` (lowercase) icon
+badges. After every sync run `git grep -in 612bd3 -- apps libraries` and recolor
+new hits to `bg-brand/10` / `text-brand`. The 2026-10-31 merge recolored new ones
+in `notification.component.tsx`, `main.billing.component.tsx` and
+`billing.history.component.tsx`. Older uppercase stragglers still remain in
+`filters.tsx`, `select.channels.tsx`, `apps.component.tsx` and the
+`focus:border-[#612BD3]` input in `billing.history.component.tsx`.
+
 Procedure for the real rebase, start to finish:
 
 ```sh
@@ -188,6 +205,8 @@ up in `gh workflow list`:
 - `codeql.yml` (only on `main`, which we don't use)
 
 Left enabled: `build.yml` (plain build check on push/PR).
+`deploy-aws.yml` (added 2026-10) only fires on `main` and is gated on
+`github.repository == 'gitroomhq/postiz-app'`, so it is inert on the fork.
 `.github/workflows/eslint` has no `.yml` extension, so GitHub ignores it.
 New upstream workflows show up enabled after a sync; check
 `gh workflow list -R Badokas/v9-social` and disable as needed.
