@@ -8,8 +8,7 @@ Branch `v9` = an upstream release tag + a small patch stack on top.
 - Current base: `v2.25.3 + 29` (merge-base `git describe` = `v2.25.3-29-gbe5900f7`,
   i.e. `upstream/main` HEAD merged in; update this line on every sync).
   Upstream now tags patch releases again (`v2.25.1`–`v2.25.3` exist).
-- Current release tag: `v2.25.1-v9.4` (bump `-v9.<n>` on every build; the next
-  release should read `v2.25.3-v9.<n>`)
+- Current release tag: `v2.25.3-v9.5` (bump `-v9.<n>` on every build)
 - Patch stack: 26 fork commits on top of upstream, **0 behind** `upstream/main`.
   The 2026-10-31 sync was a **merge** of `upstream/main` (`be5900f7`, 189
   commits) rather than a rebase, so `v9` is pushed without force. It conflicted
