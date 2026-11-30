@@ -7,8 +7,8 @@ Branch `v9` = an upstream release tag + a small patch stack on top.
 - `upstream` → https://github.com/gitroomhq/postiz-app
 - Current base: `v2.26.0 + 103` (merge-base `git describe` = `v2.26.0-103-g29aadf6d`,
   i.e. `upstream/main` HEAD merged in; update this line on every sync).
-- Current release tag: `v2.26.0-v9.1` (reset `-v9.<n>` to 1 when the upstream
-  base version changes, bump it on every build)
+- Current release tag: `v2.26.0-v9.6` (`-v9.<n>` counts up across upstream
+  versions and is bumped on every build)
 - Patch stack: the fork's own commits on top of upstream, **0 behind** `upstream/main`.
   Syncs are **merges** of `upstream/main` (not rebases), so `v9` is pushed
   without force. The 2026-11-01 sync (226 upstream commits) conflicted in **7
