@@ -5,14 +5,14 @@ Branch `v9` = an upstream release tag + a small patch stack on top.
 
 - `origin`   → https://github.com/Badokas/v9-social (default branch `v9`)
 - `upstream` → https://github.com/gitroomhq/postiz-app
-- Current base: `v2.25.3 + 29` (merge-base `git describe` = `v2.25.3-29-gbe5900f7`,
+- Current base: `v2.26.0 + 103` (merge-base `git describe` = `v2.26.0-103-g29aadf6d`,
   i.e. `upstream/main` HEAD merged in; update this line on every sync).
-  Upstream now tags patch releases again (`v2.25.1`–`v2.25.3` exist).
-- Current release tag: `v2.25.3-v9.5` (bump `-v9.<n>` on every build)
-- Patch stack: 26 fork commits on top of upstream, **0 behind** `upstream/main`.
-  The 2026-10-31 sync was a **merge** of `upstream/main` (`be5900f7`, 189
-  commits) rather than a rebase, so `v9` is pushed without force. It conflicted
-  in **1 file** (see "Known conflict points" #4). Re-measure with
+- Current release tag: `v2.26.0-v9.1` (reset `-v9.<n>` to 1 when the upstream
+  base version changes, bump it on every build)
+- Patch stack: the fork's own commits on top of upstream, **0 behind** `upstream/main`.
+  Syncs are **merges** of `upstream/main` (not rebases), so `v9` is pushed
+  without force. The 2026-11-01 sync (226 upstream commits) conflicted in **7
+  files** (see "Known conflict points" #5 to #7). Re-measure with
   `git rev-list --left-right --count upstream/main...v9`.
 
 ## Updating to a new upstream release
@@ -146,13 +146,46 @@ upstream and the patch stack stop colliding.
   to "was previously connected to another Postiz account".
 - **Resolution: take upstream's wording, keep `V9 Social` as the name.**
 
+### 5. Analytics rewrite → take upstream, drop `chart-social.tsx`
+
+- Files: `components/launches/statistics.tsx`,
+  `components/platform-analytics/render.analytics.tsx`,
+  `components/analytics/chart-social.tsx` (deleted upstream)
+- Cause: upstream replaced the card/Chart.js analytics UI with
+  `MetricTile` / `AnalyticsChart` / `BreakdownPanels`. The fork only recolored
+  the old cards (`bg-brand`, and the orange rgba in `chart-social.tsx`).
+- **Resolution: take upstream's files, delete `chart-social.tsx`.** Then redo
+  the recolor on the new files: `analytics.chart.tsx` uses `#C2410C` /
+  `rgba(194, 65, 12, ...)` (the brand accent in `colors.scss`, hex because
+  chart.js can't use the Tailwind token), the rest use `bg-brand` /
+  `text-brand`.
+
+### 6. TikTok `@Rules` text, `tiktok.provider.ts`
+
+- Cause: upstream reworded the UPLOAD rules; the fork rejects UPLOAD and has
+  its own DIRECT_POST/privacy rules.
+- **Resolution: keep the fork's two rule lines.** The rest of the upstream
+  provider changes (chunk retries, token expiry, analytics `aggregation`)
+  merged cleanly.
+
+### 7. Small ones
+
+- `checkbox.tsx`: keep the fork's `disabled` cursor logic and take upstream's
+  new `shrink-0` class.
+- `register.tsx`: keep both the fork's `V9_*` constants and upstream's
+  `useAttribution` import.
+- `authorize.component.tsx`: take upstream's `disabled={submitting || !organization}`
+  and keep `bg-brand` instead of the hex.
+
 ### New brand literals after a sync
 
 Upstream keeps adding `bg-[#612bd3]/10` / `text-[#612bd3]` (lowercase) icon
 badges. After every sync run `git grep -in 612bd3 -- apps libraries` and recolor
 new hits to `bg-brand/10` / `text-brand`. The 2026-10-31 merge recolored new ones
 in `notification.component.tsx`, `main.billing.component.tsx` and
-`billing.history.component.tsx`. Older uppercase stragglers still remain in
+`billing.history.component.tsx`. The 2026-11-01 merge recolored new ones in
+`connect.link.tsx`, `render.analytics.tsx`, `analytics.breakdowns.tsx` and
+`analytics.chart.tsx`. Older uppercase stragglers still remain in
 `filters.tsx`, `select.channels.tsx`, `apps.component.tsx` and the
 `focus:border-[#612BD3]` input in `billing.history.component.tsx`.
 

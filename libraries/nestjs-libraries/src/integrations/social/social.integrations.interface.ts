@@ -26,13 +26,17 @@ export interface IAuthenticator {
   analytics?(
     id: string,
     accessToken: string,
-    date: number
+    date: number,
+    offset?: number // Days to move the window back: offset = date loads the previous period
   ): Promise<AnalyticsData[]>;
+  analyticsPreviousPeriod?: boolean; // analytics() honors `offset`, so the previous period is loaded for comparison
+  analyticsDays?(): number[]; // Date ranges (in days) analytics() supports, empty hides the channel analytics
   postAnalytics?(
     integrationId: string,
     accessToken: string,
     postId: string,
     fromDate: number,
+    integration?: Integration
   ): Promise<AnalyticsData[]>;
   resolveReleaseId?(
     accessToken: string,
@@ -67,10 +71,22 @@ export interface IAuthenticator {
   ): Promise<{ id: string; url: string }[]>;
 }
 
+export interface AnalyticsBreakdown {
+  label: string; // The dimension, e.g. 'Content type'
+  values: Array<{ label: string; total: string }>;
+}
+
 export interface AnalyticsData {
   label: string;
   data: Array<{ total: string; date: string }>;
   percentageChange: number;
+  average?: boolean; // averaged instead of summed, and shown with a %
+  ratio?: boolean; // The values are 0-1 ratios, shown as percentages
+  notDaily?: boolean; // The points are not one per day (e.g. a start and an end value): the period total is shown, never charted
+  aggregation?: 'sum' | 'average' | 'latest'; // How the daily points make the period value: sum (default), average (daily unique counts like reach) or latest (levels like total followers)
+  breakdowns?: AnalyticsBreakdown[]; // The metric split by a dimension (content type, reaction...), shown inside its card
+  total?: string; // The period value, set by the analytics service from data and aggregation
+  previous?: { total: string; from: string; to: string }; // The same metric over the previous period of the same length, when the provider loads it
 }
 
 
@@ -181,9 +197,21 @@ export interface SocialProvider
     ISocialMediaIntegration {
   identifier: string;
   refreshWait?: boolean;
+  // A token rejected by finalizePost means its mutation did not run (it makes
+  // one mutating call): the post activity then refreshes the token and repeats
+  // finalizePost itself. Without it the workflow refreshes and goes back to
+  // checkPostStatus, which for an arm -> confirm -> publish provider finds the
+  // confirmed attempt and stops with a false "may have already published".
+  // Never set it when finalizePost can throw RefreshToken after a mutation
+  // that cannot be repeated.
+  refreshRepeat?: boolean;
   convertToJPEG?: boolean;
   stripLinks?: () => boolean;
   refreshCron?: boolean;
+  // The token is never refreshed before an analytics / missing call: it
+  // cannot be refreshed and does not expire on its stored expiration date,
+  // or those calls don't use it
+  noRefreshBeforeCall?: boolean;
   refreshErrorMessage?(err: any): string | undefined;
   dto?: any;
   maxLength: (additionalSettings?: any, settings?: any) => number;
@@ -199,7 +227,7 @@ export interface SocialProvider
   ): Promise<PendingCheckResponse>;
   migrationMatch(
     auth: Pick<AuthTokenDetails, 'id' | 'username'>,
-    integration: Integration
+    integration: Omit<Integration, 'token' | 'refreshToken'>
   ): boolean;
   finalizePost(
     accessToken: string,
@@ -225,6 +253,8 @@ export interface SocialProvider
   toolTip?: string;
   oneTimeToken?: boolean;
   isBetweenSteps: boolean;
+  pageRequiredToPost?: boolean;
+  isPageId?: (internalId: string) => boolean;
   scopes: string[];
   externalUrl?: (
     url: string

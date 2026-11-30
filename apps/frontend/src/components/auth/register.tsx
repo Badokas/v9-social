@@ -29,6 +29,7 @@ const V9_SOCIAL_LOGIN = false;
 // V9 Social: our own legal pages (must be public, same domain as the app for TikTok review).
 const V9_TERMS_URL = '/terms';
 const V9_PRIVACY_URL = '/privacy';
+import { useAttribution } from '@gitroom/frontend/components/auth/attribution.component';
 const WalletProvider = dynamic(
   () => import('@gitroom/frontend/components/auth/providers/wallet.provider'),
   {
@@ -109,6 +110,7 @@ export function RegisterAfter({
   const fireEvents = useFireEvents();
   const track = useTrack();
   const [datafast_visitor_id] = useCookie('datafast_visitor_id');
+  const getAttribution = useAttribution();
   const isAfterProvider = useMemo(() => {
     return !!token && !!provider;
   }, [token, provider]);
@@ -130,6 +132,7 @@ export function RegisterAfter({
       body: JSON.stringify({
         ...data,
         datafast_visitor_id,
+        attribution: getAttribution(),
       }),
     })
       .then(async (response) => {
