@@ -5,14 +5,15 @@ Branch `v9` = an upstream release tag + a small patch stack on top.
 
 - `origin`   → https://github.com/Badokas/v9-social (default branch `v9`)
 - `upstream` → https://github.com/gitroomhq/postiz-app
-- Current base: `v2.26.0 + 103` (merge-base `git describe` = `v2.26.0-103-g29aadf6d`,
+- Current base: `v2.26.2 + 15` (merge-base `git describe` = `v2.26.2-15-gb17e2f17`,
   i.e. `upstream/main` HEAD merged in; update this line on every sync).
-- Current release tag: `v2.26.0-v9.6` (`-v9.<n>` counts up across upstream
+- Current release tag: `v2.26.2-v9.7` (`-v9.<n>` counts up across upstream
   versions and is bumped on every build)
 - Patch stack: the fork's own commits on top of upstream, **0 behind** `upstream/main`.
   Syncs are **merges** of `upstream/main` (not rebases), so `v9` is pushed
-  without force. The 2026-11-01 sync (226 upstream commits) conflicted in **7
-  files** (see "Known conflict points" #5 to #7). Re-measure with
+  without force. The 2026-12-09 sync (135 upstream commits) conflicted in **3
+  files** (see "Known conflict points" #8). The 2026-11-01 sync conflicted in 7
+  (#5 to #7). Re-measure with
   `git rev-list --left-right --count upstream/main...v9`.
 
 ## Updating to a new upstream release
@@ -177,6 +178,15 @@ upstream and the patch stack stop colliding.
 - `authorize.component.tsx`: take upstream's `disabled={submitting || !organization}`
   and keep `bg-brand` instead of the hex.
 
+### 8. 2026-12-09 sync
+
+- `proxy.ts`: keep both the fork's V9 public-path block and upstream's new
+  `/review-ask/` line.
+- `select.customer.tsx`: take upstream's padding/icon change, keep `border-brand`.
+- `continue.integration.tsx`: upstream moved the two-step channel UI out of
+  this spot. Take upstream's side (the fork's copy only differed by
+  `bg-brand`), then recolor the moved copy.
+
 ### New brand literals after a sync
 
 Upstream keeps adding `bg-[#612bd3]/10` / `text-[#612bd3]` (lowercase) icon
@@ -185,7 +195,9 @@ new hits to `bg-brand/10` / `text-brand`. The 2026-10-31 merge recolored new one
 in `notification.component.tsx`, `main.billing.component.tsx` and
 `billing.history.component.tsx`. The 2026-11-01 merge recolored new ones in
 `connect.link.tsx`, `render.analytics.tsx`, `analytics.breakdowns.tsx` and
-`analytics.chart.tsx`. Older uppercase stragglers still remain in
+`analytics.chart.tsx`. The 2026-12-09 merge recolored `continue.integration.tsx`,
+`impersonate.tsx`, `search.posts.modal.tsx` and the review email in
+`users.service.ts` (inline CSS, so it uses the hex `#C2410C`). Older uppercase stragglers still remain in
 `filters.tsx`, `select.channels.tsx`, `apps.component.tsx` and the
 `focus:border-[#612BD3]` input in `billing.history.component.tsx`.
 
@@ -237,8 +249,10 @@ up in `gh workflow list`:
 - `codeql.yml` (only on `main`, which we don't use)
 
 Left enabled: `build.yml` (plain build check on push/PR).
-`deploy-aws.yml` (added 2026-10) only fires on `main` and is gated on
-`github.repository == 'gitroomhq/postiz-app'`, so it is inert on the fork.
+`deploy-aws.yml` and `staging-conflicts.yml` were deleted upstream in 2026-12.
+`release-from-tag.yml` (new, fires on any `v*` tag) only creates releases for
+strict `vX.Y.Z` tags and exits for our `-v9.<n>` tags, so it is harmless. It
+may show up in `gh workflow list` after the first tag push.
 `.github/workflows/eslint` has no `.yml` extension, so GitHub ignores it.
 New upstream workflows show up enabled after a sync; check
 `gh workflow list -R Badokas/v9-social` and disable as needed.
