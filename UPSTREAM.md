@@ -5,15 +5,15 @@ Branch `v9` = an upstream release tag + a small patch stack on top.
 
 - `origin`   → https://github.com/Badokas/v9-social (default branch `v9`)
 - `upstream` → https://github.com/gitroomhq/postiz-app
-- Current base: `v2.26.2 + 15` (merge-base `git describe` = `v2.26.2-15-gb17e2f17`,
+- Current base: `v2.26.4 + 20` (merge-base `git describe` = `v2.26.4-20-gb21ff032`,
   i.e. `upstream/main` HEAD merged in; update this line on every sync).
-- Current release tag: `v2.26.2-v9.7` (`-v9.<n>` counts up across upstream
+- Current release tag: `v2.26.4-v9.8` (`-v9.<n>` counts up across upstream
   versions and is bumped on every build)
 - Patch stack: the fork's own commits on top of upstream, **0 behind** `upstream/main`.
   Syncs are **merges** of `upstream/main` (not rebases), so `v9` is pushed
-  without force. The 2026-12-09 sync (135 upstream commits) conflicted in **3
-  files** (see "Known conflict points" #8). The 2026-11-01 sync conflicted in 7
-  (#5 to #7). Re-measure with
+  without force. The 2026-12-15 sync (61 upstream commits, incl. the v2.26.4
+  security release) merged **cleanly**. The 2026-12-09 sync conflicted in 3
+  files (#8), 2026-11-01 in 7 (#5 to #7). Re-measure with
   `git rev-list --left-right --count upstream/main...v9`.
 
 ## Updating to a new upstream release
