@@ -16,6 +16,7 @@ import mime from 'mime';
 import TelegramBot from 'node-telegram-bot-api';
 import { Integration } from '@prisma/client';
 import striptags from 'striptags';
+import { toDataURL } from 'qrcode';
 
 const telegramBot = new TelegramBot(process.env.TELEGRAM_TOKEN!);
 // Added to support local storage posting
@@ -91,19 +92,31 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  async getBotLinks() {
+    const { username } = await telegramBot.getMe();
+    const channel = `https://t.me/${username}?startchannel&admin=post_messages+delete_messages`;
+    const group = `https://t.me/${username}?startgroup&admin=delete_messages`;
+    return {
+      username,
+      channel: { url: channel, qrCode: await toDataURL(channel) },
+      group: { url: group, qrCode: await toDataURL(group) },
+    };
+  }
+
   async getBotId(query: { id?: number; word: string }) {
     // Added allowed_updates Ensure only necessary updates are fetched
     const res = await telegramBot.getUpdates({
       ...(query.id ? { offset: query.id } : {}),
       allowed_updates: ['message', 'channel_post'],
     });
+    const isConnect = (text?: string) =>
+      text?.replace(/^\/connect@\w+ /, '/connect ') ===
+      `/connect ${query.word}`;
     //message.text is for groups, channel_post.text is for channels
     const match = res.find(
       (p) =>
-        (p?.message?.text === `/connect ${query.word}` &&
-          p?.message?.chat?.id) ||
-        (p?.channel_post?.text === `/connect ${query.word}` &&
-          p?.channel_post?.chat?.id)
+        (isConnect(p?.message?.text) && p?.message?.chat?.id) ||
+        (isConnect(p?.channel_post?.text) && p?.channel_post?.chat?.id)
     );
     if (!match && res.length) {
       console.log(
