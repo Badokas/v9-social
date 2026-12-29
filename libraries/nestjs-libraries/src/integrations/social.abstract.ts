@@ -176,7 +176,8 @@ export abstract class SocialAbstract {
 
   public handleErrors(
     body: string,
-    status: number
+    status: number,
+    url?: string
   ):
     | {
         type: 'refresh-token' | 'bad-body' | 'retry' | 'disconnect';
@@ -481,6 +482,14 @@ export abstract class SocialAbstract {
           throw err;
         }
 
+        console.warn('Media storage did not return a chunk in time', {
+          identifier,
+          path: stripQuery(path),
+          start,
+          end,
+          retried,
+        });
+
         // A stall is transient and nothing has been sent to the platform yet,
         // so read the same range once more before giving up.
         if (!retried) {
@@ -701,7 +710,11 @@ export abstract class SocialAbstract {
       throw new BadBody(identifier, json, options.body || '{}', message);
     }
 
-    const handleError = this.handleErrors(json || '{}', request.status);
+    const handleError = this.handleErrors(
+      json || '{}',
+      request.status,
+      stripQuery(url)
+    );
 
     if (
       request.status === 429 ||

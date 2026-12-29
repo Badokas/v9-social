@@ -475,6 +475,9 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
     description:
       'TikTok creator info for the composer: nickname, avatar, allowed privacy levels, disabled interactions, max video duration, and whether the account can post now',
     dataSchema: [],
+    mcp: {
+      title: 'Get TikTok Creator Info',
+    },
   })
   async creatorInfo(accessToken: string) {
     const unavailable =

@@ -31,6 +31,7 @@ export interface IAuthenticator {
   ): Promise<AnalyticsData[]>;
   analyticsPreviousPeriod?: boolean; // analytics() honors `offset`, so the previous period is loaded for comparison
   analyticsDays?(): number[]; // Date ranges (in days) analytics() supports, empty hides the channel analytics
+  analyticsCache?(publishDate?: Date): number; // Seconds to keep loaded analytics, of a post when publishDate is given, otherwise of the channel (1 hour by default)
   postAnalytics?(
     integrationId: string,
     accessToken: string,
@@ -43,7 +44,8 @@ export interface IAuthenticator {
     releaseId: string,
     integration: Integration,
     settings: any,
-    releaseURL: string
+    releaseURL: string,
+    publishedAt?: Date
   ): Promise<
     | { postId: string; releaseURL: string }
     | { pending: true }
@@ -222,6 +224,11 @@ export interface SocialProvider
   refreshRepeat?: boolean;
   convertToJPEG?: boolean;
   stripLinks?: (settings?: any) => boolean;
+  // posts without media publish settings.url as a link preview card, so the
+  // organization's automatic link preview fills it from the post text
+  autoLinkPreview?: boolean;
+  // the link a post without autoLinkPreview still publishes as a card
+  linkPreviewUrl?: (settings?: any) => string | undefined;
   refreshCron?: boolean;
   // The token is never refreshed before an analytics / missing call: it
   // cannot be refreshed and does not expire on its stored expiration date,

@@ -5,15 +5,15 @@ Branch `v9` = an upstream release tag + a small patch stack on top.
 
 - `origin`   → https://github.com/Badokas/v9-social (default branch `v9`)
 - `upstream` → https://github.com/gitroomhq/postiz-app
-- Current base: `v2.30.0 + 9` (merge-base `git describe` = `v2.30.0-9-ged3eeb6d`,
+- Current base: `v2.31.0 + 54` (merge-base `git describe` = `v2.31.0-54-g98ecd968`,
   i.e. `upstream/main` HEAD merged in; update this line on every sync).
-- Current release tag: `v2.30.0-v9.9` (`-v9.<n>` counts up across upstream
+- Current release tag: `v2.31.0-v9.10` (`-v9.<n>` counts up across upstream
   versions and is bumped on every build)
 - Patch stack: the fork's own commits on top of upstream, **0 behind** `upstream/main`.
   Syncs are **merges** of `upstream/main` (not rebases), so `v9` is pushed
-  without force. The 2026-12-19 sync (47 upstream commits) and the 2026-12-15
-  sync (v2.26.4 security release) merged **cleanly**. 2026-12-09 conflicted in
-  3 files (#8), 2026-11-01 in 7 (#5 to #7). Re-measure with
+  without force. The 2026-12-29 sync (92 upstream commits) conflicted in 1 file
+  plus 1 silent build break (#9). 2026-12-19 and 2026-12-15 merged cleanly,
+  2026-12-09 conflicted in 3 files (#8), 2026-11-01 in 7 (#5 to #7). Re-measure with
   `git rev-list --left-right --count upstream/main...v9`.
 
 ## Updating to a new upstream release
@@ -186,6 +186,21 @@ upstream and the patch stack stop colliding.
 - `continue.integration.tsx`: upstream moved the two-step channel UI out of
   this spot. Take upstream's side (the fork's copy only differed by
   `bg-brand`), then recolor the moved copy.
+
+### 9. 2026-12-29 sync
+
+- `logout.component.tsx`: upstream renamed the prop `isIcon` to `isShort` and
+  dropped the icon SVG. Take upstream's JSX and prop, keep the fork's logout
+  logic (always call `/user/logout`, clear `auth`/`showorg`/`impersonate`) and
+  the `V9 Social` name. No callers use `isIcon` any more.
+- **Silent build break, no conflict marker:** upstream made `mcp` a required
+  field of `@Tool` (`tool.decorator.ts`), and `integration.manager.ts`
+  (`getPlatformTools`) reads `mcp.name` unguarded. The fork's own `@Tool` on
+  `TiktokProvider.creatorInfo` had no `mcp`, so `nest build` failed
+  (`TS2345 ... 'mcp' is missing`) while the frontend `tsc` passed. Fix: add
+  `mcp: { title: 'Get TikTok Creator Info' }`. After every sync check that
+  every fork-added `@Tool` still satisfies the decorator's signature (the
+  backend build catches it).
 
 ### New brand literals after a sync
 
